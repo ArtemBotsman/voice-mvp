@@ -55,6 +55,26 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 
+# Download and configure VOSK model (required for /upload/)
+mkdir -p models
+curl -L "https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip" -o "models/vosk-model-small-ru-0.22.zip"
+unzip -o "models/vosk-model-small-ru-0.22.zip" -d "models"
+MODEL_PATH="$(pwd)/models/vosk-model-small-ru-0.22"
+MODEL_PATH="$MODEL_PATH" python - <<'PY'
+import os, re, pathlib
+env_path = pathlib.Path(".env")
+data = env_path.read_text(encoding="utf-8") if env_path.exists() else ""
+model_path = os.environ.get("MODEL_PATH", "")
+if not model_path:
+    raise SystemExit("MODEL_PATH env is not set")
+if re.search(r"^VOSK_MODEL_PATH=", data, flags=re.M):
+    data = re.sub(r"^VOSK_MODEL_PATH=.*$", f"VOSK_MODEL_PATH={model_path}", data, flags=re.M)
+else:
+    data = data.rstrip() + f"\nVOSK_MODEL_PATH={model_path}\n"
+env_path.write_text(data, encoding="utf-8")
+print("VOSK_MODEL_PATH set to:", model_path)
+PY
+
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
@@ -114,9 +134,11 @@ cp .env.example .env
 Edit `.env` if your PostgreSQL credentials or host differ.
 
 ### 4) Configure VOSK model
-1. Download a Russian VOSK model from [VOSK models](https://alphacephei.com/vosk/models).
-2. Unpack it locally.
-3. Set `VOSK_MODEL_PATH` in `.env` to that directory.
+1. Download a Russian VOSK model from [VOSK models](https://alphacephei.com/vosk/models) (recommended: `vosk-model-small-ru-0.22`).
+2. Unpack it locally (for example into `./models/vosk-model-small-ru-0.22`).
+3. Set `VOSK_MODEL_PATH` in `.env` to that directory (absolute path recommended).
+
+If you get `Failed to create a model` during audio upload, it means `VOSK_MODEL_PATH` is wrong or the model is not downloaded.
 
 ### 5) Run migrations
 ```bash

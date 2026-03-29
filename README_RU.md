@@ -56,6 +56,26 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 
+# Скачать и настроить модель VOSK (обязательно для /upload/)
+mkdir -p models
+curl -L "https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip" -o "models/vosk-model-small-ru-0.22.zip"
+unzip -o "models/vosk-model-small-ru-0.22.zip" -d "models"
+MODEL_PATH="$(pwd)/models/vosk-model-small-ru-0.22"
+MODEL_PATH="$MODEL_PATH" python - <<'PY'
+import os, re, pathlib
+env_path = pathlib.Path(".env")
+data = env_path.read_text(encoding="utf-8") if env_path.exists() else ""
+model_path = os.environ.get("MODEL_PATH", "")
+if not model_path:
+    raise SystemExit("MODEL_PATH env is not set")
+if re.search(r"^VOSK_MODEL_PATH=", data, flags=re.M):
+    data = re.sub(r"^VOSK_MODEL_PATH=.*$", f"VOSK_MODEL_PATH={model_path}", data, flags=re.M)
+else:
+    data = data.rstrip() + f"\nVOSK_MODEL_PATH={model_path}\n"
+env_path.write_text(data, encoding="utf-8")
+print("VOSK_MODEL_PATH установлен:", model_path)
+PY
+
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
@@ -144,10 +164,12 @@ cp .env.example .env
 
 ### 4) Настроить модель VOSK
 
-1. Скачайте русскую модель VOSK: [VOSK models](https://alphacephei.com/vosk/models)
-2. Распакуйте архив локально
-3. В `.env` укажите путь до папки модели:
-   - `VOSK_MODEL_PATH=/полный/путь/до/vosk-model-...`
+1. Скачайте русскую модель VOSK: [VOSK models](https://alphacephei.com/vosk/models) (рекомендуется: `vosk-model-small-ru-0.22`)
+2. Распакуйте архив локально (например в `./models/vosk-model-small-ru-0.22`)
+3. В `.env` укажите путь до папки модели (лучше абсолютный путь):
+   - `VOSK_MODEL_PATH=/полный/путь/до/vosk-model-small-ru-0.22`
+
+Если при загрузке аудио вы видите `Failed to create a model`, значит путь `VOSK_MODEL_PATH` неверный или модель не скачана.
 
 ### 5) Применить миграции
 
