@@ -49,7 +49,7 @@ cd voice-mvp
 brew services start postgresql@16 || true
 
 # Создать базу (если уже есть — команда выдаст ошибку, это нормально)
-createdb voice_mvp || true
+createdb voice-mvp || true
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -95,11 +95,11 @@ py -3.11 -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 
-# Создать БД (нужен psql в PATH; иначе создайте voice_mvp через pgAdmin вручную)
-psql -d postgres -c "CREATE DATABASE voice_mvp;" 2>$null
+# Создать БД (нужен psql в PATH; иначе создайте voice-mvp через pgAdmin вручную)
+psql -d postgres -c "CREATE DATABASE voice-mvp;" 2>$null
 
 # Если psql не в PATH (часто на Windows), попробуйте путь по умолчанию:
-# & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d postgres -c "CREATE DATABASE voice_mvp;"
+# & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d postgres -c "CREATE DATABASE voice-mvp;"
 # (замените 16 на вашу версию PostgreSQL)
 
 py manage.py migrate
@@ -120,7 +120,7 @@ brew services start postgresql@16
 **Вариант A (самый быстрый)**:
 
 ```bash
-createdb voice_mvp
+createdb voice-mvp
 ```
 
 **Вариант B (через psql)**:
@@ -132,7 +132,7 @@ psql postgres
 Внутри psql:
 
 ```sql
-CREATE DATABASE voice_mvp;
+CREATE DATABASE voice-mvp;
 ```
 
 ### Важно про PostgreSQL (типовая ошибка на macOS/Homebrew)

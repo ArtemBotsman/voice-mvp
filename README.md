@@ -48,7 +48,7 @@ cd voice-mvp
 brew services start postgresql@16 || true
 
 # Create database (ignore error if it already exists)
-createdb voice_mvp || true
+createdb voice-mvp || true
 
 python3 -m venv .venv
 source .venv/bin/activate
@@ -94,11 +94,11 @@ py -3.11 -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 
-# Create DB (requires psql in PATH; otherwise use pgAdmin and create voice_mvp manually)
-psql -d postgres -c "CREATE DATABASE voice_mvp;" 2>$null
+# Create DB (requires psql in PATH; otherwise use pgAdmin and create voice-mvp manually)
+psql -d postgres -c "CREATE DATABASE voice-mvp;" 2>$null
 
 # If psql is not in PATH (common on Windows), try the default installer path:
-# & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d postgres -c "CREATE DATABASE voice_mvp;"
+# & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d postgres -c "CREATE DATABASE voice-mvp;"
 # (adjust 16 to your installed PostgreSQL version)
 
 py manage.py migrate
@@ -108,7 +108,7 @@ py manage.py runserver
 
 ### 2) Create database
 ```sql
-CREATE DATABASE voice_mvp;
+CREATE DATABASE voice-mvp;
 ```
 
 ### PostgreSQL note (common local issue)
