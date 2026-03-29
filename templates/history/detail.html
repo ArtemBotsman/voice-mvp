@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Детали записи{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4 class="mb-3">Детали записи</h4>
+        <p class="mb-1"><strong>Пользователь:</strong> {{ record.user.username }}</p>
+        <p class="mb-1"><strong>Дата:</strong> {{ record.created_at|date:"d.m.Y H:i" }}</p>
+        <p class="mb-3"><strong>Статус:</strong> {{ record.status }}</p>
+        <audio controls class="w-100" src="{{ record.audio_file.url }}"></audio>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Ручная корректировка</h5>
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Распознанный текст</label>
+                <textarea class="form-control" rows="3" name="recognized_text">{{ record.recognized_text }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Нормализованный текст</label>
+                <textarea class="form-control" rows="3" name="normalized_text">{{ record.normalized_text }}</textarea>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Команда</label>
+                    <select class="form-select" name="extracted_command">
+                        <option value="">--</option>
+                        {% for value, label in commands %}
+                            <option value="{{ value }}" {% if record.extracted_command == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Идентификатор</label>
+                    <input class="form-control" type="text" name="extracted_identifier" value="{{ record.extracted_identifier }}">
+                </div>
+            </div>
+            <div class="mt-3">
+                <label class="form-label">Комментарий</label>
+                <input class="form-control" type="text" name="comment" placeholder="Причина изменения (опционально)">
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button class="btn btn-primary" type="submit" name="action" value="save">Сохранить исправление</button>
+                <button class="btn btn-success" type="submit" name="action" value="confirm">Подтвердить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h5 class="mb-3">История изменений</h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped">
+                <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Пользователь</th>
+                    <th>Старая команда</th>
+                    <th>Новая команда</th>
+                    <th>Старый ID</th>
+                    <th>Новый ID</th>
+                    <th>Комментарий</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for c in corrections %}
+                    <tr>
+                        <td>{{ c.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ c.edited_by.username }}</td>
+                        <td>{{ c.previous_command|default:"-" }}</td>
+                        <td>{{ c.new_command|default:"-" }}</td>
+                        <td>{{ c.previous_identifier|default:"-" }}</td>
+                        <td>{{ c.new_identifier|default:"-" }}</td>
+                        <td>{{ c.comment|default:"-" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted">Изменений пока нет.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

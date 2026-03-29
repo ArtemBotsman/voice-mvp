@@ -1,0 +1,96 @@
+# Voice Command Recognition MVP
+
+Simple Django monolith for offline voice command recognition (student MVP/demo).
+
+## Stack
+- Python 3.11
+- Django
+- PostgreSQL
+- Bootstrap + JavaScript MediaRecorder
+- VOSK (offline speech recognition)
+
+## Features
+- Login/password authentication
+- Roles via `UserProfile`: `operator`, `admin`
+- Blocked users cannot work in the system
+- Audio recording in browser and upload to backend
+- Original audio file stored on disk
+- Backend recognition with VOSK
+- Command + identifier extraction from recognized text
+- History with filters (date, command, identifier, user)
+- Record detail page: playback, manual correction, confirmation
+- Full correction audit trail
+
+## Local setup
+
+### 1) Install system requirements
+- Python 3.11
+- PostgreSQL
+- FFmpeg (required by `pydub`)
+
+macOS example:
+```bash
+brew install postgresql@16 ffmpeg
+```
+
+### 2) Create database
+```sql
+CREATE DATABASE voice_mvp;
+```
+
+### PostgreSQL note (common local issue)
+On macOS with Homebrew PostgreSQL, the default database role is often your macOS username (e.g. `artem`) and the `postgres` role may not exist.
+
+If you see `FATAL: role "postgres" does not exist` during `migrate`, use one of these options:
+
+- **Option A (recommended for Homebrew/macOS)**: set `POSTGRES_USER` in `.env` to your macOS username and leave `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_PASSWORD` empty (use local socket auth).
+- **Option B**: create the `postgres` role:
+
+```bash
+createuser -s postgres
+```
+
+### 3) Prepare environment
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Edit `.env` if your PostgreSQL credentials or host differ.
+
+### 4) Configure VOSK model
+1. Download a Russian VOSK model from [VOSK models](https://alphacephei.com/vosk/models).
+2. Unpack it locally.
+3. Set `VOSK_MODEL_PATH` in `.env` to that directory.
+
+### 5) Run migrations
+```bash
+python manage.py migrate
+```
+
+### 6) Create admin user
+```bash
+python manage.py createsuperuser
+```
+
+### Role note (UserProfile)
+This project uses Django `User` for authentication, and `UserProfile.role` for app roles (`operator` / `admin`).
+
+Important: even if you created a Django superuser, you may still need to set `UserProfile.role = admin` to access the in-app **Users** page (`/manage/`).
+You can do it in Django admin: `http://127.0.0.1:8000/admin/` → `Users` → `User profiles`.
+
+### 7) Start server
+```bash
+python manage.py runserver
+```
+
+Open:
+- `http://127.0.0.1:8000/login/`
+- `http://127.0.0.1:8000/admin/`
+
+## Notes
+- Uploaded audio is stored in `media/audio/...`.
+- Converted temporary WAV files are deleted after recognition.
+- If no command or identifier is detected, corresponding fields stay empty.

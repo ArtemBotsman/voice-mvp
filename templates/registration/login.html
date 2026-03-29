@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="text-center mb-3">
+            <img src="{% static 'images/logo.svg' %}" alt="Voice MVP" width="72" height="72" class="rounded shadow-sm">
+        </div>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="mb-3">Вход в систему</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

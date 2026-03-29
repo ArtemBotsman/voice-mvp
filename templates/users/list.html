@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="mb-3">Управление пользователями</h4>
+        <div class="d-grid gap-3">
+            {% for user_obj in users %}
+                <form method="post" action="{% url 'users:update' user_obj.id %}" class="border rounded p-3 bg-light">
+                    {% csrf_token %}
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Логин</label>
+                            <input class="form-control" value="{{ user_obj.username }}" disabled>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" value="{{ user_obj.email|default:'-' }}" disabled>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Роль</label>
+                            <select class="form-select" name="role">
+                                {% for value, label in roles %}
+                                    <option value="{{ value }}" {% if user_obj.profile.role == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" name="is_blocked" id="blocked-{{ user_obj.id }}" {% if user_obj.profile.is_blocked %}checked{% endif %}>
+                                <label class="form-check-label" for="blocked-{{ user_obj.id }}">Заблокирован</label>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <button class="btn btn-primary w-100" type="submit">OK</button>
+                        </div>
+                    </div>
+                </form>
+            {% empty %}
+                <p class="text-muted mb-0">Пользователи не найдены.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

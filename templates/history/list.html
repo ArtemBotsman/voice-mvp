@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}История{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h4 class="mb-3">Фильтры</h4>
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Дата с</label>
+                <input type="date" class="form-control" name="date_from" value="{{ request.GET.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Дата по</label>
+                <input type="date" class="form-control" name="date_to" value="{{ request.GET.date_to }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Команда</label>
+                <select class="form-select" name="command">
+                    <option value="">Все</option>
+                    {% for value, label in commands %}
+                        <option value="{{ value }}" {% if request.GET.command == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Идентификатор</label>
+                <input type="text" class="form-control" name="identifier" value="{{ request.GET.identifier }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Пользователь</label>
+                <select class="form-select" name="user" {% if not is_admin %}disabled{% endif %}>
+                    <option value="">Все</option>
+                    {% for u in users %}
+                        <option value="{{ u.id }}" {% if request.GET.user == u.id|stringformat:"s" %}selected{% endif %}>
+                            {{ u.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button class="btn btn-primary w-100" type="submit">Поиск</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4 class="mb-3">Записи</h4>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Пользователь</th>
+                    <th>Команда</th>
+                    <th>Идентификатор</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>{{ record.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ record.user.username }}</td>
+                        <td>{{ record.extracted_command|default:"-" }}</td>
+                        <td>{{ record.extracted_identifier|default:"-" }}</td>
+                        <td>{{ record.status }}</td>
+                        <td><a class="btn btn-sm btn-outline-primary" href="{% url 'history:detail' record.id %}">Открыть</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted">Нет записей.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
