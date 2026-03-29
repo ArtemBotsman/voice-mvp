@@ -23,6 +23,9 @@ Simple Django monolith for offline voice command recognition (student MVP/demo).
 
 ## Local setup
 
+### Platform note
+This project was developed and tested primarily on **macOS**. It should also work on Linux/Windows, but you may need small environment-specific tweaks (PostgreSQL tools in PATH, PowerShell execution policy, etc.).
+
 ### 1) Install system requirements
 - Python 3.11
 - PostgreSQL
@@ -31,6 +34,56 @@ Simple Django monolith for offline voice command recognition (student MVP/demo).
 macOS example:
 ```bash
 brew install postgresql@16 ffmpeg
+```
+
+### Quick start (copy-paste)
+
+#### macOS / Linux (bash/zsh)
+
+```bash
+git clone https://github.com/ArtemBotsman/voice-mvp.git
+cd voice-mvp
+
+# Start PostgreSQL (macOS/Homebrew). On Linux use your service manager.
+brew services start postgresql@16 || true
+
+# Create database (ignore error if it already exists)
+createdb voice_mvp || true
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+#### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/ArtemBotsman/voice-mvp.git
+cd voice-mvp
+
+# If activation is blocked:
+# Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+
+# Create DB (requires psql in PATH; otherwise use pgAdmin and create voice_mvp manually)
+psql -d postgres -c "CREATE DATABASE voice_mvp;" 2>$null
+
+# If psql is not in PATH (common on Windows), try the default installer path:
+# & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d postgres -c "CREATE DATABASE voice_mvp;"
+# (adjust 16 to your installed PostgreSQL version)
+
+py manage.py migrate
+py manage.py createsuperuser
+py manage.py runserver
 ```
 
 ### 2) Create database

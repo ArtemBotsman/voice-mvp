@@ -23,6 +23,9 @@
 
 ## Запуск локально
 
+### Примечание про ОС
+Проект разрабатывался и проверялся в основном на **macOS**. На Linux/Windows, как правило, тоже запускается, но иногда нужны небольшие правки под окружение (утилиты PostgreSQL в PATH, политика выполнения скриптов PowerShell и т.п.).
+
 ### 1) Установить системные зависимости
 - Python 3.11
 - PostgreSQL
@@ -34,9 +37,79 @@
 brew install postgresql@16 ffmpeg
 ```
 
+### Быстрый запуск (скопировать-вставить)
+
+#### macOS / Linux (bash/zsh)
+
+```bash
+git clone https://github.com/ArtemBotsman/voice-mvp.git
+cd voice-mvp
+
+# Запуск PostgreSQL (macOS/Homebrew). На Linux используйте свой менеджер сервисов.
+brew services start postgresql@16 || true
+
+# Создать базу (если уже есть — команда выдаст ошибку, это нормально)
+createdb voice_mvp || true
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+#### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/ArtemBotsman/voice-mvp.git
+cd voice-mvp
+
+# Если активация виртуального окружения заблокирована:
+# Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+
+# Создать БД (нужен psql в PATH; иначе создайте voice_mvp через pgAdmin вручную)
+psql -d postgres -c "CREATE DATABASE voice_mvp;" 2>$null
+
+# Если psql не в PATH (часто на Windows), попробуйте путь по умолчанию:
+# & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d postgres -c "CREATE DATABASE voice_mvp;"
+# (замените 16 на вашу версию PostgreSQL)
+
+py manage.py migrate
+py manage.py createsuperuser
+py manage.py runserver
+```
+
 ### 2) Создать базу данных
 
-В psql:
+Убедитесь, что PostgreSQL запущен (macOS/Homebrew):
+
+```bash
+brew services start postgresql@16
+```
+
+Дальше — любой вариант.
+
+**Вариант A (самый быстрый)**:
+
+```bash
+createdb voice_mvp
+```
+
+**Вариант B (через psql)**:
+
+```bash
+psql postgres
+```
+
+Внутри psql:
 
 ```sql
 CREATE DATABASE voice_mvp;
